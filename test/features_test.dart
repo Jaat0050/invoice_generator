@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:invoice_generator/Modules/Settings/view/app_settings_screen.dart';
+import 'package:invoice_generator/Modules/Settings/view/bank_upi_settings_screen.dart';
+import 'package:invoice_generator/Modules/Settings/view/business_profile_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:invoice_generator/features/settings/presentation/screens/business_profile_screen.dart';
-import 'package:invoice_generator/features/settings/presentation/screens/bank_upi_settings_screen.dart';
-import 'package:invoice_generator/features/settings/presentation/screens/app_settings_screen.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -17,17 +16,15 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: BusinessProfileScreen(),
-          ),
+        const MaterialApp(
+          home: BusinessProfileScreen(),
         ),
       );
 
       await tester.pumpAndSettle();
 
       expect(find.text('Business Profile'), findsOneWidget);
-      expect(find.text('Trade / Brand Name *'), findsOneWidget);
+      expect(find.text('Business Name *'), findsOneWidget);
       expect(find.text('My Business'), findsWidgets);
       expect(find.text('Save Business Profile'), findsOneWidget);
     });
@@ -38,19 +35,17 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: BankUpiSettingsScreen(),
-          ),
+        const MaterialApp(
+          home: BankUpiSettingsScreen(),
         ),
       );
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Bank & UPI Accounts'), findsOneWidget);
-      expect(find.text('UPI Virtual Payment Address (VPA) *'), findsOneWidget);
+      expect(find.text('Bank & UPI Settings'), findsOneWidget);
+      expect(find.text('UPI ID (VPA) for Dynamic QR Codes'), findsOneWidget);
       expect(find.text('Bank Name'), findsOneWidget);
-      expect(find.text('Save Bank & UPI Settings'), findsOneWidget);
+      expect(find.text('Save Payment Details'), findsOneWidget);
     });
 
     testWidgets('AppSettingsScreen renders preferences toggles and terms', (tester) async {
@@ -59,18 +54,16 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: AppSettingsScreen(),
-          ),
+        const MaterialApp(
+          home: AppSettingsScreen(),
         ),
       );
 
       await tester.pumpAndSettle();
 
-      expect(find.text('App Preferences & Defaults'), findsOneWidget);
-      expect(find.text('Auto Round-Off Total'), findsOneWidget);
-      expect(find.text('Indian Numbering System'), findsOneWidget);
+      expect(find.text('App Settings'), findsOneWidget);
+      expect(find.text('Auto Round-Off Grand Total'), findsOneWidget);
+      expect(find.text('Indian Numbering Format (₹1,00,000)'), findsOneWidget);
       expect(find.text('Save Preferences'), findsOneWidget);
     });
   });

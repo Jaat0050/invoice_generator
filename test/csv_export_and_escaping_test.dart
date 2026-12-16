@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:invoice_generator/features/customers/data/models/customer_model.dart';
-import 'package:invoice_generator/features/invoices/data/models/invoice_item_model.dart';
-import 'package:invoice_generator/features/invoices/data/models/invoice_model.dart';
-import 'package:invoice_generator/features/invoices/data/repositories/invoice_repository.dart';
-import 'package:invoice_generator/features/reports/data/models/report_filter.dart';
-import 'package:invoice_generator/features/reports/data/repositories/reports_repository.dart';
+import 'package:invoice_generator/Modules/Customers/data/model/customer_model.dart';
+import 'package:invoice_generator/Modules/Invoices/data/model/invoice_item_model.dart';
+import 'package:invoice_generator/Modules/Invoices/data/model/invoice_model.dart';
+import 'package:invoice_generator/Modules/Invoices/data/repo/invoice_repository.dart';
+import 'package:invoice_generator/Modules/Reports/data/model/report_filter.dart';
+import 'package:invoice_generator/Modules/Reports/data/repo/reports_repository.dart';
 
 class _FakeInvoiceRepoWithEdgeCases extends InvoiceRepository {
   final List<InvoiceModel> _items;
@@ -66,4 +66,3 @@ void main() {
     });
   });
 }
-

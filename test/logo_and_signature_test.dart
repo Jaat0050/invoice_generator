@@ -1,20 +1,18 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
-import 'package:invoice_generator/core/services/image_compressor_service.dart';
-import 'package:invoice_generator/core/widgets/image_upload_card.dart';
-import 'package:invoice_generator/core/widgets/signature_pad_dialog.dart';
-import 'package:invoice_generator/features/auth/data/models/business_model.dart';
-import 'package:invoice_generator/features/customers/data/models/customer_model.dart';
-import 'package:invoice_generator/features/invoices/data/models/invoice_item_model.dart';
-import 'package:invoice_generator/features/invoices/data/models/invoice_model.dart';
-import 'package:invoice_generator/features/invoices/utils/pdf_invoice_generator.dart';
-import 'package:invoice_generator/features/templates/data/models/template_config_model.dart';
-
-import 'dart:math' as math;
+import 'package:invoice_generator/AppData/userData/model/user_data_model.dart';
+import 'package:invoice_generator/AppFunctions/image_compressor_service.dart';
+import 'package:invoice_generator/AppWidgets/image_upload_card.dart';
+import 'package:invoice_generator/AppWidgets/signature_pad_dialog.dart';
+import 'package:invoice_generator/Modules/Customers/data/model/customer_model.dart';
+import 'package:invoice_generator/Modules/Invoices/data/model/invoice_item_model.dart';
+import 'package:invoice_generator/Modules/Invoices/data/model/invoice_model.dart';
+import 'package:invoice_generator/Modules/Invoices/utils/pdf_invoice_generator.dart';
+import 'package:invoice_generator/Modules/Templates/data/model/template_config_model.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -22,7 +20,6 @@ void main() {
   group('ImageCompressorService Tests', () {
     test('Compresses large image to strictly <= 200KB (maxTargetSizeBytes)', () {
       final random = math.Random(42);
-      // Create a 1800x1800 synthetic image with pseudorandom noise
       final rawImage = img.Image(width: 1800, height: 1800);
       for (int y = 0; y < 1800; y++) {
         for (int x = 0; x < 1800; x++) {
@@ -32,7 +29,6 @@ void main() {
       final rawPngBytes = Uint8List.fromList(img.encodePng(rawImage));
       expect(rawPngBytes.lengthInBytes, greaterThan(200 * 1024));
 
-      // Test JPEG compression (Logos)
       final compressedJpg = ImageCompressorService.compressImage(
         rawPngBytes,
         preserveTransparency: false,
@@ -43,7 +39,6 @@ void main() {
       expect(compressedJpg.mimeType, 'image/jpeg');
       expect(compressedJpg.formatExtension, 'jpg');
 
-      // Test PNG compression with transparency (Signatures)
       final compressedPng = ImageCompressorService.compressImage(
         rawPngBytes,
         preserveTransparency: true,
@@ -59,11 +54,9 @@ void main() {
   group('Signature & Logo Widgets Tests', () {
     testWidgets('SignaturePadDialog renders pen tools, baseline, and actions', (tester) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: Scaffold(
-              body: SignaturePadDialog(),
-            ),
+        const MaterialApp(
+          home: Scaffold(
+            body: SignaturePadDialog(),
           ),
         ),
       );
@@ -77,16 +70,14 @@ void main() {
 
     testWidgets('ImageUploadCard renders with empty state and signature mode', (tester) async {
       await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            home: Scaffold(
-              body: ImageUploadCard(
-                title: 'Authorized Signature *',
-                subtitle: 'Mandatory signature for all invoices',
-                currentUrl: null,
-                isSignature: true,
-                onImageUpdated: (_) {},
-              ),
+        MaterialApp(
+          home: Scaffold(
+            body: ImageUploadCard(
+              title: 'Authorized Signature *',
+              subtitle: 'Mandatory signature for all invoices',
+              currentUrl: null,
+              isSignature: true,
+              onImageUpdated: (_) {},
             ),
           ),
         ),
@@ -102,7 +93,6 @@ void main() {
 
   group('PDF Invoice with Logo and Signature Tests', () {
     test('Generates PDF with embedded logo and signature data URIs', () async {
-      // Create small 32x32 sample images
       final logoImg = img.Image(width: 32, height: 32);
       final sigImg = img.Image(width: 32, height: 32);
       final logoBytes = img.encodeJpg(logoImg);

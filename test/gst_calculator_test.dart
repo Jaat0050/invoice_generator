@@ -1,16 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:invoice_generator/core/utils/currency_formatter.dart';
-import 'package:invoice_generator/core/utils/gst_calculator.dart';
-import 'package:invoice_generator/core/utils/number_to_words.dart';
-import 'package:invoice_generator/features/auth/data/models/business_model.dart';
-import 'package:invoice_generator/features/customers/data/models/customer_model.dart';
-import 'package:invoice_generator/features/invoices/data/models/invoice_item_model.dart';
-import 'package:invoice_generator/features/invoices/data/models/invoice_model.dart';
-import 'package:invoice_generator/features/invoices/data/repositories/invoice_repository.dart';
-import 'package:invoice_generator/features/invoices/utils/pdf_invoice_generator.dart';
-import 'package:invoice_generator/features/reports/data/models/report_filter.dart';
-import 'package:invoice_generator/features/reports/data/repositories/reports_repository.dart';
-import 'package:invoice_generator/features/templates/data/models/template_config_model.dart';
+import 'package:invoice_generator/AppData/userData/model/user_data_model.dart';
+import 'package:invoice_generator/AppFunctions/utils/currency_formatter.dart';
+import 'package:invoice_generator/AppFunctions/utils/gst_calculator.dart';
+import 'package:invoice_generator/AppFunctions/utils/number_to_words.dart';
+import 'package:invoice_generator/Modules/Customers/data/model/customer_model.dart';
+import 'package:invoice_generator/Modules/Invoices/data/model/invoice_item_model.dart';
+import 'package:invoice_generator/Modules/Invoices/data/model/invoice_model.dart';
+import 'package:invoice_generator/Modules/Invoices/data/repo/invoice_repository.dart';
+import 'package:invoice_generator/Modules/Invoices/utils/pdf_invoice_generator.dart';
+import 'package:invoice_generator/Modules/Reports/data/model/report_filter.dart';
+import 'package:invoice_generator/Modules/Reports/data/repo/reports_repository.dart';
+import 'package:invoice_generator/Modules/Templates/data/model/template_config_model.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -199,8 +199,8 @@ void main() {
         invoiceTitle: 'PROFORMA INVOICE',
         isGst: false,
         invoiceDate: DateTime(2026, 9, 10),
-        dueDate: null, // Due date None
-        placeOfSupply: null, // POS None
+        dueDate: null,
+        placeOfSupply: null,
         customer: const CustomerModel(
           id: 2,
           businessId: 1,

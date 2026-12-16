@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:invoice_generator/features/customers/data/models/customer_model.dart';
-import 'package:invoice_generator/features/customers/presentation/screens/customer_form_screen.dart';
+import 'package:invoice_generator/Modules/Customers/data/model/customer_model.dart';
+import 'package:invoice_generator/Modules/Customers/view/customer_form_screen.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -14,24 +13,22 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: Scaffold(
-              body: CustomerFormBottomSheet(),
-            ),
+        const MaterialApp(
+          home: Scaffold(
+            body: CustomerFormBottomSheet(),
           ),
         ),
       );
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Add New Customer'), findsOneWidget);
-      expect(find.text('Contact Person Name'), findsOneWidget);
-      expect(find.text('Phone Number'), findsOneWidget);
+      expect(find.text('Quick Add Customer'), findsOneWidget);
+      expect(find.text('Contact Name *'), findsOneWidget);
+      expect(find.text('Phone Number *'), findsOneWidget);
       expect(find.text('Save Customer'), findsOneWidget);
     });
 
-    testWidgets('Handles pre-filled customer with state outside default list without crashing', (tester) async {
+    testWidgets('Handles pre-filled customer with state cleanly without crashing', (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -47,11 +44,9 @@ void main() {
       );
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: Scaffold(
-              body: CustomerFormBottomSheet(initialCustomer: customCustomer),
-            ),
+        const MaterialApp(
+          home: Scaffold(
+            body: CustomerFormBottomSheet(initialCustomer: customCustomer),
           ),
         ),
       );
@@ -69,23 +64,20 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: Scaffold(
-              body: CustomerFormBottomSheet(),
-            ),
+        const MaterialApp(
+          home: Scaffold(
+            body: CustomerFormBottomSheet(),
           ),
         ),
       );
 
       await tester.pumpAndSettle();
 
-      // Tap Save Customer without entering anything
       await tester.tap(find.text('Save Customer'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Name is required'), findsOneWidget);
-      expect(find.text('This field is required'), findsOneWidget);
+      expect(find.text('Contact name is required'), findsOneWidget);
+      expect(find.text('Phone is required'), findsOneWidget);
     });
 
     testWidgets('CustomerFormScreen renders full-screen Scaffold with AppBar', (tester) async {
@@ -94,18 +86,16 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: CustomerFormScreen(),
-          ),
+        const MaterialApp(
+          home: CustomerFormScreen(),
         ),
       );
 
       await tester.pumpAndSettle();
 
       expect(find.byType(AppBar), findsOneWidget);
-      expect(find.text('Add New Customer'), findsOneWidget);
-      expect(find.text('Customer Information'), findsOneWidget);
+      expect(find.text('Add Customer'), findsOneWidget);
+      expect(find.text('Tax & Billing Address'), findsOneWidget);
       expect(find.text('Save Customer'), findsOneWidget);
     });
   });

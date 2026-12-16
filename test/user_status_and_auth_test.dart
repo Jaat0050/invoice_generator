@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:invoice_generator/features/auth/data/models/user_model.dart';
-import 'package:invoice_generator/features/auth/data/models/business_model.dart';
+import 'package:invoice_generator/AppData/userData/model/user_data_model.dart';
 
 void main() {
   group('UserModel is_active and is_deleted Tests', () {

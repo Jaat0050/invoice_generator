@@ -1,0 +1,47 @@
+name: Invoicify Android CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-and-android-build:
+    name: Analyze, Test, Security, A11y & Android Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.29.1"
+          channel: "stable"
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run static analysis
+        run: flutter analyze
+
+      - name: Run unit, widget & accessibility tests
+        run: flutter test --coverage
+
+      - name: Run static security scan
+        run: python3 project_doc/script/check_security.py
+
+      - name: Run static accessibility audit
+        run: python3 project_doc/script/check_a11y.py
+
+      - name: Verify Android APK release build
+        run: flutter build apk --release

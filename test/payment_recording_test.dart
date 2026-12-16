@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:invoice_generator/features/customers/data/models/customer_model.dart';
-import 'package:invoice_generator/features/invoices/data/models/invoice_item_model.dart';
-import 'package:invoice_generator/features/invoices/data/models/invoice_model.dart';
-import 'package:invoice_generator/features/invoices/data/repositories/invoice_repository.dart';
-import 'package:invoice_generator/features/payments/data/models/payment_model.dart';
-import 'package:invoice_generator/features/payments/presentation/widgets/record_payment_bottom_sheet.dart';
+import 'package:invoice_generator/Modules/Customers/data/model/customer_model.dart';
+import 'package:invoice_generator/Modules/Invoices/data/model/invoice_item_model.dart';
+import 'package:invoice_generator/Modules/Invoices/data/model/invoice_model.dart';
+import 'package:invoice_generator/Modules/Invoices/data/repo/invoice_repository.dart';
+import 'package:invoice_generator/Modules/Payments/data/model/payment_model.dart';
+import 'package:invoice_generator/Modules/Payments/data/repo/payment_repository.dart';
+import 'package:invoice_generator/Modules/Payments/view/widgets/record_payment_bottom_sheet.dart';
 
 class _FakeInvoiceRepoForPayment extends InvoiceRepository {
   InvoiceModel invoice;
@@ -20,6 +20,7 @@ class _FakeInvoiceRepoForPayment extends InvoiceRepository {
     required int invoiceId,
     required double amount,
     required PaymentMethod method,
+    DateTime? paymentDate,
     String? transactionId,
     String? note,
   }) async {
@@ -32,7 +33,7 @@ class _FakeInvoiceRepoForPayment extends InvoiceRepository {
       invoiceId: invoiceId,
       amount: amount,
       method: method,
-      paymentDate: DateTime.now(),
+      paymentDate: paymentDate ?? DateTime.now(),
       transactionId: transactionId,
       note: note,
     );
@@ -88,13 +89,11 @@ void main() {
       final fakeRepo = _FakeInvoiceRepoForPayment(initialInvoice);
 
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            invoiceRepositoryProvider.overrideWithValue(fakeRepo),
-          ],
-          child: MaterialApp(
-            home: Scaffold(
-              body: RecordPaymentBottomSheet(invoice: initialInvoice),
+        MaterialApp(
+          home: Scaffold(
+            body: RecordPaymentBottomSheet(
+              invoice: initialInvoice,
+              repository: PaymentRepository(invoiceRepository: fakeRepo),
             ),
           ),
         ),
@@ -107,11 +106,9 @@ void main() {
       expect(find.text('11800'), findsOneWidget);
       expect(find.text('Confirm Payment'), findsOneWidget);
 
-      // Tap Confirm Payment
       await tester.tap(find.text('Confirm Payment'));
       await tester.pumpAndSettle();
 
-      // Verify that payment was recorded and invoice status updated to paid
       expect(fakeRepo.invoice.totalPaid, 11800.0);
       expect(fakeRepo.invoice.balanceDue, 0.0);
       expect(fakeRepo.invoice.status, InvoiceStatus.paid);

@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:invoice_generator/features/customers/data/models/customer_model.dart';
-import 'package:invoice_generator/features/dashboard/data/models/dashboard_stats.dart';
-import 'package:invoice_generator/features/dashboard/presentation/screens/dashboard_screen.dart';
-import 'package:invoice_generator/features/invoices/data/models/invoice_item_model.dart';
-import 'package:invoice_generator/features/invoices/data/models/invoice_model.dart';
-import 'package:invoice_generator/features/invoices/data/repositories/invoice_repository.dart';
-import 'package:invoice_generator/features/invoices/presentation/screens/create_invoice_wizard_screen.dart';
-import 'package:invoice_generator/features/invoices/presentation/screens/invoice_detail_screen.dart';
+import 'package:invoice_generator/Modules/Customers/data/model/customer_model.dart';
+import 'package:invoice_generator/Modules/Customers/data/repo/customer_repository.dart';
+import 'package:invoice_generator/Modules/Dashboard/data/model/dashboard_stats.dart';
+import 'package:invoice_generator/Modules/Dashboard/data/repo/dashboard_repository.dart';
+import 'package:invoice_generator/Modules/Dashboard/view/dashboard_screen.dart';
+import 'package:invoice_generator/Modules/Invoices/data/model/invoice_item_model.dart';
+import 'package:invoice_generator/Modules/Invoices/data/model/invoice_model.dart';
+import 'package:invoice_generator/Modules/Invoices/data/repo/invoice_repository.dart';
+import 'package:invoice_generator/Modules/Invoices/view/create_invoice_wizard_screen.dart';
+import 'package:invoice_generator/Modules/Invoices/view/invoice_detail_screen.dart';
+import 'package:invoice_generator/Modules/Items/data/model/item_model.dart';
+import 'package:invoice_generator/Modules/Items/data/repo/item_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
+
   group('Core MVP Screens Tests', () {
     testWidgets('DashboardScreen renders KPIs, Quick Actions, and Recent Invoices', (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
@@ -18,12 +25,9 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            invoiceRepositoryProvider.overrideWithValue(_TestInvoiceRepository(null)),
-          ],
-          child: const MaterialApp(
-            home: DashboardScreen(),
+        MaterialApp(
+          home: DashboardScreen(
+            repository: DashboardRepository(invoiceRepository: _TestInvoiceRepository(null)),
           ),
         ),
       );
@@ -42,9 +46,11 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: CreateInvoiceWizardScreen(),
+        MaterialApp(
+          home: CreateInvoiceWizardScreen(
+            invoiceRepository: _TestInvoiceRepository(null),
+            customerRepository: _TestCustomerRepository(),
+            itemRepository: _TestItemRepository(),
           ),
         ),
       );
@@ -53,9 +59,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
 
-      expect(find.text('Create GST Tax Invoice'), findsOneWidget);
-      expect(find.text('Invoice Number'), findsOneWidget);
-      expect(find.text('Quick Payment Terms'), findsOneWidget);
+      expect(find.text('GST Compliant Invoice'), findsOneWidget);
+      expect(find.text('Invoice Number *'), findsOneWidget);
+      expect(find.text('Payment Terms'), findsOneWidget);
     });
 
     testWidgets('InvoiceDetailScreen renders invoice totals and Record Payment CTA', (tester) async {
@@ -98,12 +104,10 @@ void main() {
       );
 
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            invoiceRepositoryProvider.overrideWithValue(_TestInvoiceRepository(testInvoice)),
-          ],
-          child: const MaterialApp(
-            home: InvoiceDetailScreen(invoiceId: 1),
+        MaterialApp(
+          home: InvoiceDetailScreen(
+            invoiceId: 1,
+            repository: _TestInvoiceRepository(testInvoice),
           ),
         ),
       );
@@ -113,7 +117,7 @@ void main() {
       expect(find.text('Grand Total'), findsOneWidget);
       expect(find.text('Balance Due'), findsOneWidget);
       expect(find.text('Billed To'), findsOneWidget);
-      expect(find.text('Line Items'), findsOneWidget);
+      expect(find.text('Line Items (1)'), findsOneWidget);
       expect(find.text('Record Payment'), findsOneWidget);
       expect(find.text('View / Download PDF'), findsOneWidget);
     });
@@ -142,4 +146,14 @@ class _TestInvoiceRepository extends InvoiceRepository {
       revenueChartData: [],
     );
   }
+}
+
+class _TestCustomerRepository extends CustomerRepository {
+  @override
+  Future<List<CustomerModel>> getCustomers({String? searchQuery}) async => const [];
+}
+
+class _TestItemRepository extends ItemRepository {
+  @override
+  Future<List<ItemModel>> getItems({String? searchQuery}) async => const [];
 }

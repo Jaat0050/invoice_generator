@@ -1,35 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:invoice_generator/features/templates/presentation/screens/template_selector_screen.dart';
+import 'package:invoice_generator/Modules/Templates/bloc/template_bloc.dart';
+import 'package:invoice_generator/Modules/Templates/bloc/template_event.dart';
+import 'package:invoice_generator/Modules/Templates/data/model/template_config_model.dart';
+import 'package:invoice_generator/Modules/Templates/data/repo/template_repository.dart';
+import 'package:invoice_generator/Modules/Templates/view/template_selector_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
 
-  group('TemplateConfigNotifier Tests', () {
-    test('Defaults and state updates work as expected', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+  group('TemplateBloc Tests', () {
+    test('Defaults and state updates work as expected', () async {
+      final repo = TemplateRepository();
+      await repo.saveConfig(const TemplateConfigModel());
+      final bloc = TemplateBloc(repository: repo);
+      addTearDown(bloc.close);
 
-      final initial = container.read(templateConfigProvider);
-      expect(initial.templateId, 'classic');
-      expect(initial.primaryColorHex, 0xFF4F46E5);
-      expect(initial.showLogo, true);
-      expect(initial.showSignature, true);
+      expect(bloc.state.config.templateId, 'classic');
+      expect(bloc.state.config.primaryColorHex, 0xFF4F46E5);
+      expect(bloc.state.config.showLogo, true);
+      expect(bloc.state.config.showSignature, true);
 
-      // Change template
-      container.read(templateConfigProvider.notifier).setTemplateId('modern');
-      expect(container.read(templateConfigProvider).templateId, 'modern');
+      bloc.add(const SelectTemplateStyleEvent('modern'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.config.templateId, 'modern');
 
-      // Change primary color
-      container.read(templateConfigProvider.notifier).setPrimaryColor(0xFF059669);
-      expect(container.read(templateConfigProvider).primaryColorHex, 0xFF059669);
+      bloc.add(const SelectTemplateColorEvent(0xFF059669));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.config.primaryColorHex, 0xFF059669);
 
-      // Toggle options
-      container.read(templateConfigProvider.notifier).toggleOption(showLogo: false, showUpiQr: false);
-      expect(container.read(templateConfigProvider).showLogo, false);
-      expect(container.read(templateConfigProvider).showUpiQr, false);
-      expect(container.read(templateConfigProvider).showSignature, true);
+      bloc.add(
+        UpdateTemplateConfigEvent(
+          bloc.state.config.copyWith(showLogo: false, showUpiQr: false),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.config.showLogo, false);
+      expect(bloc.state.config.showUpiQr, false);
+      expect(bloc.state.config.showSignature, true);
     });
   });
 
@@ -40,10 +50,8 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: TemplateSelectorScreen(),
-          ),
+        const MaterialApp(
+          home: TemplateSelectorScreen(),
         ),
       );
 
@@ -65,10 +73,8 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: TemplateSelectorScreen(),
-          ),
+        const MaterialApp(
+          home: TemplateSelectorScreen(),
         ),
       );
 
@@ -76,7 +82,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Invoice Templates & Design'), findsOneWidget);
-      // No TabBar on tablet/desktop
       expect(find.byType(TabBar), findsNothing);
       expect(find.text('1. Select Layout Style'.toUpperCase()), findsOneWidget);
       expect(find.text('2. Brand Accent Color'.toUpperCase()), findsOneWidget);
